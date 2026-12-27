@@ -718,58 +718,13 @@ try {
                     if (!in_array($col_name, $existing, true)) {
                         try {
                             $db->exec("ALTER TABLE $table ADD COLUMN $col_def");
-                        } catch (Exception $e) {}
+                        } catch (Exception $e) {
+                            error_log('[LocalEvent DB Migration] Failed altering ' . $table . '.' . $col_name . ': ' . $e->getMessage());
+                        }
                     }
                 }
             }
         }
-
-        // Bootstrap Admin account on fresh databases
-        $adminCount = (int)$db->query("SELECT COUNT(*) FROM users WHERE role = 'admin'")->fetchColumn();
-        if ($adminCount === 0) {
-            $db->prepare("
-                INSERT INTO users (name, email, phone, department, password, role, approval_status)
-                VALUES (?, ?, ?, ?, ?, 'admin', 'approved')
-            ")->execute([
-                'Admin Officer',
-                'admin@localportal.test',
-                '9999999999',
-                'Administration',
-                password_hash('admin123', PASSWORD_DEFAULT)
-            ]);
-        }
-
-        // Bootstrap Club Heads & Clubs if missing
-        $organizerCount = (int)$db->query("SELECT COUNT(*) FROM users WHERE role = 'organizer'")->fetchColumn();
-        if ($organizerCount === 0) {
-            $heads = [
-                ['name' => 'Dr. K. Sharma (Tech Lead)', 'email' => 'techhead@localportal.test', 'password' => 'tech123', 'dept' => 'CSE'],
-                ['name' => 'Maya Sen (Photo Lead)', 'email' => 'photohead@localportal.test', 'password' => 'photo123', 'dept' => 'Media'],
-                ['name' => 'Coach Vikram (Sports Lead)', 'email' => 'sportshead@localportal.test', 'password' => 'sports123', 'dept' => 'Sports'],
-                ['name' => 'Ananya Rao (Cultural Lead)', 'email' => 'artshead@localportal.test', 'password' => 'arts123', 'dept' => 'Cultural']
-            ];
-            foreach ($heads as $h) {
-                $check = $db->prepare("SELECT id FROM users WHERE email = ?");
-                $check->execute([$h['email']]);
-                if (!$check->fetch()) {
-                    $db->prepare("
-                        INSERT INTO users (name, email, department, password, role, approval_status)
-                        VALUES (?, ?, ?, ?, 'organizer', 'approved')
-                    ")->execute([$h['name'], $h['email'], $h['dept'], password_hash($h['password'], PASSWORD_DEFAULT)]);
-                }
-            }
-        }
-
-        $getUid = function (string $email) use ($db): int {
-            $st = $db->prepare("SELECT id FROM users WHERE email = ? LIMIT 1");
-            $st->execute([$email]);
-            return (int)$st->fetchColumn();
-        };
-
-        $techId = $getUid('techhead@localportal.test');
-        $photoId = $getUid('photohead@localportal.test');
-        $sportsId = $getUid('sportshead@localportal.test');
-        $artsId = $getUid('artshead@localportal.test');
 
         $clubCount = (int)$db->query("SELECT COUNT(*) FROM clubs")->fetchColumn();
         if ($clubCount === 0) {
@@ -778,56 +733,40 @@ try {
                     'name' => 'Tech Innovators Club',
                     'cat' => 'Technology',
                     'desc' => 'Building software, robotics, and cybersecurity solutions through workshops and hackathons.',
-                    'hist' => 'Founded in 2021 by student engineers, the Tech Innovators Club has organized 15+ hackathons, robotic showcases, and secure cloud labs. Winner of the Best University Innovation Chapter 2025.',
-                    'head' => $techId ?: null
+                    'hist' => 'Founded in 2021 by student engineers, the Tech Innovators Club has organized 15+ hackathons, robotic showcases, and secure cloud labs. Winner of the Best University Innovation Chapter 2025.'
                 ],
                 [
                     'name' => 'Creative Photography Guild',
                     'cat' => 'Arts',
                     'desc' => 'Exploring visual storytelling, portraiture, mobile photography, and editing masterclasses.',
-                    'hist' => 'Formed in 2022 to promote visual arts, photojournalism, and documentary media. Hosts bi-monthly heritage walks, darkroom workshops, and annual campus photo exhibitions.',
-                    'head' => $photoId ?: null
+                    'hist' => 'Formed in 2022 to promote visual arts, photojournalism, and documentary media. Hosts bi-monthly heritage walks, darkroom workshops, and annual campus photo exhibitions.'
                 ],
                 [
                     'name' => 'Apex Sports & Fitness',
                     'cat' => 'Sports',
                     'desc' => 'Promoting community wellness, annual athletic leagues, and local sports tournaments.',
-                    'hist' => 'Established in 2020 to promote athletic excellence, collegiate futsal, badminton leagues, and daily fitness routines. Home to the university championship trophies.',
-                    'head' => $sportsId ?: null
+                    'hist' => 'Established in 2020 to promote athletic excellence, collegiate futsal, badminton leagues, and daily fitness routines. Home to the university championship trophies.'
                 ],
                 [
                     'name' => 'Cultural & Performing Arts',
                     'cat' => 'Cultural',
                     'desc' => 'Showcasing theatre, acoustic nights, live concerts, and traditional cultural festivals.',
-                    'hist' => 'A vibrant collective of musicians, indie vocalists, theatre actors, and dancers. Hosts the prestigious annual Acoustic Indie Festival and Theatre Days.',
-                    'head' => $artsId ?: null
+                    'hist' => 'A vibrant collective of musicians, indie vocalists, theatre actors, and dancers. Hosts the prestigious annual Acoustic Indie Festival and Theatre Days.'
                 ]
             ];
             $insClub = $db->prepare("
                 INSERT INTO clubs (name, category, description, history, created_by, status)
-                VALUES (?, ?, ?, ?, ?, 'approved')
+                VALUES (?, ?, ?, ?, NULL, 'approved')
             ");
             foreach ($seedClubs as $sc) {
-                $insClub->execute([$sc['name'], $sc['cat'], $sc['desc'], $sc['hist'], $sc['head']]);
+                $insClub->execute([$sc['name'], $sc['cat'], $sc['desc'], $sc['hist']]);
             }
         }
 
-        // Link default clubs to leads if unassigned
+        // Map existing clubs by name for starter event seeding
         $clubMap = [];
         foreach ($db->query("SELECT id, name FROM clubs")->fetchAll() as $cr) {
             $clubMap[$cr['name']] = (int)$cr['id'];
-        }
-        if ($techId && isset($clubMap['Tech Innovators Club'])) {
-            $db->prepare("UPDATE clubs SET created_by = ? WHERE id = ? AND (created_by IS NULL OR created_by = 0)")->execute([$techId, $clubMap['Tech Innovators Club']]);
-        }
-        if ($photoId && isset($clubMap['Creative Photography Guild'])) {
-            $db->prepare("UPDATE clubs SET created_by = ? WHERE id = ? AND (created_by IS NULL OR created_by = 0)")->execute([$photoId, $clubMap['Creative Photography Guild']]);
-        }
-        if ($sportsId && isset($clubMap['Apex Sports & Fitness'])) {
-            $db->prepare("UPDATE clubs SET created_by = ? WHERE id = ? AND (created_by IS NULL OR created_by = 0)")->execute([$sportsId, $clubMap['Apex Sports & Fitness']]);
-        }
-        if ($artsId && isset($clubMap['Cultural & Performing Arts'])) {
-            $db->prepare("UPDATE clubs SET created_by = ? WHERE id = ? AND (created_by IS NULL OR created_by = 0)")->execute([$artsId, $clubMap['Cultural & Performing Arts']]);
         }
 
         // Seed starter campus events if database has zero events
@@ -861,6 +800,36 @@ try {
         db_upsert_portal_setting($db, 'schema_version', $schemaVersion);
     }
 
+    // Bootstrap initial Admin account solely from environment variables (never hardcoded defaults)
+    $adminCount = (int)$db->query("SELECT COUNT(*) FROM users WHERE role = 'admin'")->fetchColumn();
+    if ($adminCount === 0) {
+        $adminEmail = strtolower(trim((string)(getenv('ADMIN_EMAIL') ?: '')));
+        $adminPassword = (string)(getenv('ADMIN_PASSWORD') ?: '');
+        $adminName = trim((string)(getenv('ADMIN_NAME') ?: 'Campus Admin'));
+        if ($adminName === '') {
+            $adminName = 'Campus Admin';
+        }
+
+        if ($adminEmail !== '' && filter_var($adminEmail, FILTER_VALIDATE_EMAIL) && $adminPassword !== '') {
+            $existingUser = $db->prepare("SELECT id FROM users WHERE LOWER(email) = LOWER(?) LIMIT 1");
+            $existingUser->execute([$adminEmail]);
+            if (!$existingUser->fetch()) {
+                $db->prepare("
+                    INSERT INTO users (name, email, phone, department, password, role, approval_status)
+                    VALUES (?, ?, '', 'Administration', ?, 'admin', 'approved')
+                ")->execute([
+                    $adminName,
+                    $adminEmail,
+                    password_hash($adminPassword, PASSWORD_DEFAULT)
+                ]);
+            }
+        } else {
+            error_log('[LocalEvent DB] No admin account exists. Set valid ADMIN_EMAIL, ADMIN_PASSWORD, and ADMIN_NAME environment variables to create the initial administrator.');
+        }
+    }
+
 } catch (PDOException $e) {
-    die("Database Connection Error: " . htmlspecialchars($e->getMessage()));
+    error_log('[LocalEvent DB Error] ' . $e->getMessage());
+    http_response_code(500);
+    die('Service temporarily unavailable. Please try again later.');
 }
