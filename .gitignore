@@ -1,0 +1,27 @@
+# Environment secrets (NEVER commit real keys)
+.env
+.env.*
+!.env.example
+
+# Local SQLite database & WAL files
+event_portal.sqlite
+event_portal.sqlite-*
+*.sqlite
+*.sqlite3
+
+# User-uploaded College IDs, banners, and event media
+uploads/img_*
+uploads/*.jpg
+uploads/*.jpeg
+uploads/*.png
+uploads/*.webp
+uploads/*.gif
+!uploads/.gitkeep
+
+# Composer / logs / OS files
+vendor/
+*.log
+.DS_Store
+Thumbs.db
+# Ignore ZIP backup files
+*.zip

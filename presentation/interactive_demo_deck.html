@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LocalEvent — DBIT CS&amp;E (B24CSMP56) Review 2 Interactive Presentation</title>
+<style>
+  :root {
+    --navy: #0b1120; --indigo: #1e1b4b; --blue: #2563eb; --purple: #7c3aed;
+    --bg: #f8faff; --surface: #ffffff; --line: #cbd5e1; --ink: #0f172a; --muted: #475569;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', 'Segoe UI', system-ui, sans-serif; }
+  body { background: var(--navy); color: #fff; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+  .topbar {
+    height: 58px; background: rgba(11, 17, 32, 0.96); border-bottom: 1px solid rgba(255,255,255,0.1);
+    padding: 0 26px; display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-shrink: 0;
+  }
+  .brand-pill { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 13.5px; color: #e2e8f0; }
+  .badge { background: linear-gradient(135deg, var(--blue), var(--purple)); color: #fff; padding: 4px 11px; border-radius: 6px; font-size: 11px; font-weight: 800; letter-spacing: 0.4px; }
+  .controls { display: flex; align-items: center; gap: 8px; }
+  .ctrl-btn {
+    background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16); color: #e2e8f0;
+    padding: 6px 13px; border-radius: 7px; font-size: 12px; font-weight: 600; cursor: pointer; transition: 0.16s;
+  }
+  .ctrl-btn:hover { background: rgba(255,255,255,0.18); color: #fff; }
+  .ctrl-btn.primary { background: linear-gradient(135deg, var(--blue), var(--purple)); border: none; color: #fff; font-weight: 700; }
+  .ctrl-btn.primary:hover { filter: brightness(1.08); }
+  .progress-track { height: 3px; background: rgba(255,255,255,0.08); width: 100%; flex-shrink: 0; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, #38bdf8, #6366f1, #a855f7); transition: width 0.25s ease; }
+
+  .stage { flex: 1; position: relative; overflow: hidden; display: grid; place-items: center; padding: 18px 24px; background: radial-gradient(circle at 80% 15%, #1e1b4b 0%, #0b1120 65%); }
+  .slide {
+    display: none; width: min(1320px, 100%); height: 100%; max-height: 750px;
+    background: var(--bg); color: var(--ink); border-radius: 18px; padding: 26px 34px;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.5); overflow-y: auto; flex-direction: column; gap: 18px;
+    animation: slideIn 0.24s ease;
+  }
+  .slide.active { display: flex; }
+  .slide.dark { background: linear-gradient(135deg, #0b1120 0%, #1e1b4b 58%, #1e3a8a 100%); color: #fff; border: 1px solid rgba(255,255,255,0.14); }
+  @keyframes slideIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  .s-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 14px; flex-wrap: wrap; border-bottom: 1px solid var(--line); padding-bottom: 12px; }
+  .slide.dark .s-head { border-bottom-color: rgba(255,255,255,0.14); }
+  .s-eyebrow { font-size: 11px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: var(--blue); margin-bottom: 4px; display: block; }
+  .slide.dark .s-eyebrow { color: #7dd3fc; }
+  .s-head h1 { font-size: clamp(20px, 2.4vw, 28px); font-weight: 800; letter-spacing: -0.5px; }
+
+  .browser-card {
+    background: #fff; border: 1px solid var(--line); border-radius: 14px; overflow: hidden;
+    display: flex; flex-direction: column; box-shadow: 0 14px 32px -10px rgba(15,23,42,0.14);
+    cursor: zoom-in; transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .browser-card:hover { transform: translateY(-4px); box-shadow: 0 22px 42px -10px rgba(37,99,235,0.24); }
+  .browser-bar { height: 28px; background: #f1f5f9; border-bottom: 1px solid #e2e8f0; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-shrink: 0; }
+  .wdots { display: flex; gap: 5px; }
+  .wdots span { width: 8px; height: 8px; border-radius: 50%; display: block; }
+  .wurl { background: #fff; border: 1px solid #e2e8f0; border-radius: 5px; padding: 1px 10px; font-size: 10.5px; color: #64748b; flex: 1; max-width: 340px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .browser-card img { width: 100%; height: 100%; max-height: 430px; object-fit: contain; background: #f8fafc; flex: 1; }
+  .browser-foot { padding: 9px 14px; background: #fff; border-top: 1px solid #f1f5f9; display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; font-weight: 700; color: var(--ink); }
+  .open-link { font-size: 11px; color: var(--blue); text-decoration: none; padding: 3px 9px; border-radius: 6px; background: #eff6ff; border: 1px solid #bfdbfe; font-weight: 700; }
+  .open-link:hover { background: var(--blue); color: #fff; }
+
+  .photo-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; flex: 1; min-height: 0; }
+  .photo-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; flex: 1; min-height: 0; }
+  .diagram-wrap { flex: 1; display: grid; place-items: center; min-height: 0; }
+  .diagram-wrap img { max-width: 100%; max-height: 550px; border-radius: 14px; border: 1px solid var(--line); box-shadow: 0 16px 38px -10px rgba(15,23,42,0.14); cursor: zoom-in; background: #fff; }
+
+  .role-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+  .role-tab { padding: 7px 14px; border-radius: 8px; border: 1px solid var(--line); background: #fff; font-weight: 700; font-size: 12.5px; cursor: pointer; color: var(--muted); }
+  .role-tab.active { background: linear-gradient(135deg, var(--blue), var(--purple)); color: #fff; border-color: transparent; }
+
+  .pillar-list { display: grid; gap: 12px; }
+  .pillar { background: #fff; border: 1px solid var(--line); border-left: 4px solid var(--blue); border-radius: 12px; padding: 14px 18px; }
+  .pillar:nth-child(2n) { border-left-color: var(--purple); }
+  .pillar b { display: block; font-size: 14.5px; margin-bottom: 3px; color: var(--ink); }
+  .pillar small { font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+
+  .notes-bar { background: rgba(15, 23, 42, 0.92); color: #cbd5e1; padding: 10px 26px; font-size: 12.5px; border-top: 1px solid rgba(255,255,255,0.1); display: none; }
+  .notes-bar.open { display: block; }
+
+  .overlay { position: fixed; inset: 0; background: rgba(11,17,32,0.9); backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; z-index: 999; padding: 20px; }
+  .overlay.open { display: flex; }
+  .lightbox-box { display: flex; flex-direction: column; align-items: center; gap: 10px; max-width: 94vw; max-height: 92vh; }
+  .lightbox-img { max-width: 92vw; max-height: 84vh; border-radius: 12px; box-shadow: 0 24px 60px rgba(0,0,0,0.6); background: #fff; }
+  .live-frame-box { width: 95vw; height: 92vh; background: #fff; border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; }
+  .live-frame-bar { background: #0b1120; color: #fff; padding: 10px 16px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .quick-nav-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .qnav-btn { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.18); color: #e2e8f0; padding: 4px 10px; border-radius: 6px; font-size: 11.5px; font-weight: 600; cursor: pointer; }
+  .qnav-btn:hover { background: var(--blue); color: #fff; }
+  .grid-drawer { width: min(1000px, 92vw); max-height: 84vh; overflow-y: auto; background: #fff; color: var(--ink); border-radius: 16px; padding: 22px; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+  .drawer-tile { border: 1px solid var(--line); border-radius: 10px; padding: 13px; cursor: pointer; transition: 0.15s; }
+  .drawer-tile:hover { border-color: var(--blue); background: #eff6ff; }
+  .launch-tile { background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.16); border-top: 3px solid #38bdf8; border-radius: 14px; padding: 20px; cursor: pointer; transition: 0.18s; display: flex; flex-direction: column; gap: 6px; }
+  .launch-tile:hover { background: rgba(255,255,255,0.14); transform: translateY(-3px); }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand-pill">
+    <span class="badge">DBIT CS&amp;E • B24CSMP56</span>
+    <span>LocalEvent — Review 2 Engineering Deck</span>
+  </div>
+  <div class="controls">
+    <button class="ctrl-btn" onclick="openDrawer()">Slides (<span id="slideNum">1</span>/11)</button>
+    <button class="ctrl-btn" onclick="prevSlide()">← Prev</button>
+    <button class="ctrl-btn" onclick="nextSlide()">Next →</button>
+    <button class="ctrl-btn" onclick="toggleNotes()">Notes (N)</button>
+    <button class="ctrl-btn primary" onclick="openLiveApp('http://localhost:8000/index.php')">Launch Live App</button>
+    <button class="ctrl-btn" onclick="toggleFullscreen()">Fullscreen (F)</button>
+  </div>
+</div>
+<div class="progress-track"><div class="progress-fill" id="progressBar" style="width:9%;"></div></div>
+
+<div class="stage">
+  <!-- SLIDE 1 -->
+  <section class="slide dark active" data-title="Title & Overview" data-note="Greet the panel. LocalEvent modernizes campus event discovery, College ID verification, Razorpay checkout, and per-club organizer workspaces.">
+    <div style="background:rgba(37,99,235,0.18);border:1px solid rgba(96,165,250,0.4);border-radius:10px;padding:10px 18px;text-align:center;">
+      <div style="font-size:13px;font-weight:800;color:#7dd3fc;letter-spacing:0.6px;">DON BOSCO INSTITUTE OF TECHNOLOGY, BENGALURU (VTU AUTONOMOUS)</div>
+      <div style="font-size:12px;color:#cbd5e1;margin-top:2px;">Department of Computer Science &amp; Engineering &bull; V Semester Mini-Project (B24CSMP56) &mdash; Review 2</div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1.08fr;gap:28px;align-items:center;flex:1;">
+      <div style="display:flex;flex-direction:column;gap:14px;">
+        <h1 style="font-size:46px;font-weight:900;letter-spacing:-1px;line-height:1.08;">LocalEvent</h1>
+        <p style="font-size:20px;font-weight:700;color:#93c5fd;">Campus &amp; Community Event Management Portal</p>
+        <p style="color:#cbd5e1;font-size:14.5px;line-height:1.6;">Full-stack PHP 8 + SQLite 3 SaaS platform with OTP + College ID verification, isolated Club Head dashboards, Razorpay checkout, QR check-in, and Gemini AI.</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px;">
+          <button class="ctrl-btn primary" style="padding:10px 18px;font-size:13.5px;" onclick="nextSlide()">Begin Review Walkthrough &rarr;</button>
+          <button class="ctrl-btn" style="padding:10px 18px;font-size:13.5px;" onclick="openLiveApp('http://localhost:8000/index.php')">Open Live Portal Frame</button>
+        </div>
+      </div>
+      <div class="browser-card" onclick="zoomImg(this.querySelector('img').src, 'Public Discovery Portal — Hero & Live Metrics')">
+        <div class="browser-bar"><div class="wdots"><span style="background:#f87171;"></span><span style="background:#fbbf24;"></span><span style="background:#34d399;"></span></div><div class="wurl">http://localhost:8000/index.php</div></div>
+        <img src="slides_assets/shot_01_hero.png" alt="Hero">
+        <div class="browser-foot"><span>Click screenshot to zoom</span><a class="open-link" href="#" onclick="event.stopPropagation();openLiveApp('http://localhost:8000/index.php');return false;">Live Demo &rarr;</a></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 2 -->
+  <section class="slide" data-title="01. Introduction" data-note="Show the four platform pillars alongside real screenshots of the landing hero and database-driven Live Activity Hub.">
+    <div class="s-head"><div><span class="s-eyebrow">01 &bull; Introduction</span><h1>Unified Ecosystem for Campus Events &amp; Chapters</h1></div></div>
+    <div style="display:grid;grid-template-columns:0.85fr 1.15fr;gap:22px;flex:1;min-height:0;align-items:center;">
+      <div class="pillar-list">
+        <div class="pillar"><b>Real-Time Discovery</b><small>Trending, Upcoming &amp; Explore Clubs backed directly by live SQLite queries.</small></div>
+        <div class="pillar"><b>Verified College Identity</b><small>6-digit email OTP + uploaded College ID card verified by Campus Admin.</small></div>
+        <div class="pillar"><b>Club Workspace Isolation</b><small>Dedicated dashboards, custom logos, and banners for every Club Head.</small></div>
+        <div class="pillar"><b>FinTech, QR &amp; AI Assistant</b><small>Razorpay Orders + HMAC verification, QR gate scanner &amp; Gemini Campus AI.</small></div>
+      </div>
+      <div class="photo-grid-2">
+        <div class="browser-card" onclick="zoomImg(this.querySelector('img').src, 'Landing Discovery Interface & Theme Switcher')">
+          <div class="browser-bar"><div class="wdots"><span style="background:#f87171;"></span><span style="background:#fbbf24;"></span><span style="background:#34d399;"></span></div><div class="wurl">localhost:8000/index.php</div></div>
+          <img src="slides_assets/shot_01_hero.png" alt="Hero Showcase">
+          <div class="browser-foot"><span>Hero &amp; Themes</span><a class="open-link" href="#" onclick="event.stopPropagation();openLiveApp('http://localhost:8000/index.php');return false;">Open</a></div>
+        </div>
+        <div class="browser-card" onclick="zoomImg(this.querySelector('img').src, 'Real-Time Activity Hub & Recent Feed')">
+          <div class="browser-bar"><div class="wdots"><span style="background:#f87171;"></span><span style="background:#fbbf24;"></span><span style="background:#34d399;"></span></div><div class="wurl">localhost:8000/#activity-hub</div></div>
+          <img src="slides_assets/shot_02_activity_trending.png" alt="Live Activity Hub">
+          <div class="browser-foot"><span>Live Activity Hub</span><a class="open-link" href="#" onclick="event.stopPropagation();openLiveApp('http://localhost:8000/index.php#activity-hub');return false;">Open</a></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 3 -->
+  <section class="slide" data-title="02. Problem & Objectives" data-note="Contrast manual WhatsApp/Google Form workflows with our 4 engineering objectives: Campus Identity Trust, Club Isolation, Zero-Touch Ticketing, and Analytics/AI.">
+    <div class="s-head"><div><span class="s-eyebrow">02 &bull; Problem Definition &amp; Objectives</span><h1>Solving Scattered Campus Event Coordination</h1></div></div>
+    <div class="diagram-wrap"><img src="slides_assets/diag_problem_objectives.png" alt="Problem Definition and Objectives" onclick="zoomImg(this.src, 'Problem Definition & Core Objectives')"></div>
+  </section>
+
+  <!-- SLIDE 4 -->
+  <section class="slide" data-title="03. Literature Survey" data-note="Compare Google Forms, the IJERT base paper, and commercial ticketing tools against LocalEvent's campus-specific verification, club isolation, and security.">
+    <div class="s-head"><div><span class="s-eyebrow">03 &bull; Literature Survey &amp; Existing Systems</span><h1>Capability Benchmark Matrix</h1></div></div>
+    <div class="diagram-wrap"><img src="slides_assets/diag_literature_matrix.png" alt="Literature Matrix" onclick="zoomImg(this.src, 'Literature Survey & System Benchmark')"></div>
+  </section>
+
+  <!-- SLIDE 5 -->
+  <section class="slide" data-title="04. Methodology & Planning" data-note="Review the 4 Agile Sprints from Review 1 schema/base paper through identity verification, Razorpay/QR commerce, and Review 2 hardening.">
+    <div class="s-head"><div><span class="s-eyebrow">04 &bull; Methodology &amp; Project Planning</span><h1>Agile Iterative Development Roadmap</h1></div></div>
+    <div class="diagram-wrap"><img src="slides_assets/diag_methodology_sprint.png" alt="Methodology Timeline" onclick="zoomImg(this.src, 'Sprint Roadmap & Gantt Timeline')"></div>
+  </section>
+
+  <!-- SLIDE 6 -->
+  <section class="slide" data-title="05. System Architecture" data-note="Walk through the 3 tiers: Presentation/PWA layer, PHP 8 CSRF/rate-limited controller layer, PDO SQLite 3 relational tables, and external Razorpay/Gemini/SMTP/OSM services.">
+    <div class="s-head"><div><span class="s-eyebrow">05 &bull; System Design &amp; Architecture</span><h1>3-Tier Role-Isolated System Architecture</h1></div></div>
+    <div class="diagram-wrap"><img src="slides_assets/diag_architecture.png" alt="System Architecture" onclick="zoomImg(this.src, '3-Tier Architecture & External APIs')"></div>
+  </section>
+
+  <!-- SLIDE 7 -->
+  <section class="slide" data-title="06a. Discovery, Map & Tickets" data-note="Show live domain filters, embedded OpenStreetMap pin with waitlist on full capacity, and instant QR admission passes.">
+    <div class="s-head"><div><span class="s-eyebrow">06 &bull; Implementation Progress (Part I)</span><h1>Discovery Filters, Campus Map &amp; QR Ticketing</h1></div></div>
+    <div class="photo-grid-3">
+      <div class="browser-card" onclick="zoomImg(this.querySelector('img').src, 'Dynamic Domain Search & Upcoming Events')">
+        <div class="browser-bar"><div class="wdots"><span style="background:#f87171;"></span><span style="background:#fbbf24;"></span><span style="background:#34d399;"></span></div><div class="wurl">localhost:8000/#events</div></div>
+        <img src="slides_assets/shot_03_events_filter.png" alt="Events Filter">
+        <div class="browser-foot"><span>Domain Filters &amp; Capacity</span><a class="open-link" href="#" onclick="event.stopPropagation();openLiveApp('http://localhost:8000/index.php#events');return false;">Live</a></div>
+      </div>
+      <div class="browser-card" onclick="zoomImg(this.querySelector('img').src, 'Event Details, Leaflet Map & Waitlist')">
+        <div class="browser-bar"><div class="wdots"><span style="background:#f87171;"></span><span style="background:#fbbf24;"></span><span style="background:#34d399;"></span></div><div class="wurl">localhost:8000/event.php?id=1</div></div>
+        <img src="slides_assets/shot_05_event_map.png" alt="Event Map">
+        <div class="browser-foot"><span>Venue Map &amp; .ics Calendar</span><a class="open-link" href="#" onclick="event.stopPropagation();openLiveApp('http://localhost:8000/event.php?id=1');return false;">Live</a></div>
+      </div>
+      <div class="browser-card" onclick="zoomImg(this.querySelector('img').src, 'Official QR Admission Pass')">
+        <div class="browser-bar"><div class="wdots"><span style="background:#f87171;"></span><span style="background:#fbbf24;"></span><span style="background:#34d399;"></span></div><div class="wurl">localhost:8000/ticket.php</div></div>
+        <img src="slides_assets/shot_10_qr_ticket.png" alt="QR Ticket">
+        <div class="browser-foot"><span>QR Pass &amp; E-Certificate</span><span class="open-link">Zoom</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 8 -->
+  <section class="slide" data-title="06b. Role Portals Switcher" data-note="Use the 3 role tabs to let invigilators inspect Student College ID upload, Club Head isolated dashboards/banners, and Admin governance.">
+    <div class="s-head">
+      <div><span class="s-eyebrow">06 &bull; Implementation Progress (Part II)</span><h1>Interactive Role &amp; Security Showcase</h1></div>
+      <div class="role-tabs">
+        <button class="role-tab active" onclick="switchRolePreview(this,'slides_assets/shot_04_register_modal.png','localhost:8000/index.php (Register)','Student Onboarding: 6-Digit Email OTP + College ID Upload + Admin Approval Gate','http://localhost:8000/index.php')">Student Registration</button>
+        <button class="role-tab" onclick="switchRolePreview(this,'slides_assets/shot_06_organizer_dashboard.png','localhost:8000/dashboard.php (Club Head)','Club Head Workspace: Isolated Events, Custom Logo & Exclusive Club Banner','http://localhost:8000/dashboard.php')">Club Head Dashboard</button>
+        <button class="role-tab" onclick="switchRolePreview(this,'slides_assets/shot_07_admin_approvals.png','localhost:8000/dashboard.php (Admin)','Admin Center: Club Governance, Student ID Verification & Payment Ledger','http://localhost:8000/dashboard.php')">Admin Center</button>
+      </div>
+    </div>
+    <div class="browser-card" style="flex:1;" onclick="zoomImg(document.getElementById('rolePreviewImg').src, document.getElementById('rolePreviewCap').textContent)">
+      <div class="browser-bar"><div class="wdots"><span style="background:#f87171;"></span><span style="background:#fbbf24;"></span><span style="background:#34d399;"></span></div><div class="wurl" id="rolePreviewUrl">localhost:8000/index.php (Register)</div></div>
+      <img id="rolePreviewImg" src="slides_assets/shot_04_register_modal.png" alt="Role Preview" style="max-height:470px;">
+      <div class="browser-foot"><span id="rolePreviewCap">Student Onboarding: 6-Digit Email OTP + College ID Upload + Admin Approval Gate</span><a id="rolePreviewLink" class="open-link" href="#" onclick="event.stopPropagation();openLiveApp(this.dataset.url);return false;" data-url="http://localhost:8000/index.php">Open Live Module</a></div>
+    </div>
+  </section>
+
+  <!-- SLIDE 9 -->
+  <section class="slide" data-title="06c. Analytics & QR Check-in" data-note="Demonstrate real-time Chart.js category/fee reports and live webcam QR gate scanning that unlocks digital participation certificates.">
+    <div class="s-head"><div><span class="s-eyebrow">06 &bull; Implementation Progress (Part III)</span><h1>Chart.js Analytics &amp; Live Camera QR Gate</h1></div></div>
+    <div class="photo-grid-2">
+      <div class="browser-card" onclick="zoomImg(this.querySelector('img').src, 'Chart.js Turnout & Participation Fees Analytics')">
+        <div class="browser-bar"><div class="wdots"><span style="background:#f87171;"></span><span style="background:#fbbf24;"></span><span style="background:#34d399;"></span></div><div class="wurl">localhost:8000/analytics.php</div></div>
+        <img src="slides_assets/shot_08_analytics_charts.png" alt="Analytics">
+        <div class="browser-foot"><span>Chart.js Analytics &amp; CSV Export</span><a class="open-link" href="#" onclick="event.stopPropagation();openLiveApp('http://localhost:8000/analytics.php');return false;">Live Analytics</a></div>
+      </div>
+      <div class="browser-card" onclick="zoomImg(this.querySelector('img').src, 'Attendance Check-In Desk & Live Webcam QR Scanner')">
+        <div class="browser-bar"><div class="wdots"><span style="background:#f87171;"></span><span style="background:#fbbf24;"></span><span style="background:#34d399;"></span></div><div class="wurl">localhost:8000/checkin.php</div></div>
+        <img src="slides_assets/shot_09_checkin_desk.png" alt="Check-in Desk">
+        <div class="browser-foot"><span>Webcam QR Check-In Desk</span><a class="open-link" href="#" onclick="event.stopPropagation();openLiveApp('http://localhost:8000/checkin.php');return false;">Live Desk</a></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 10 -->
+  <section class="slide" data-title="07. Testing & Results" data-note="Present verified test coverage: 26/26 PHP syntax lints, CSRF 403 tests, fake image rejection, 5-attempt login lockout, waitlist promotion, and certificate gating.">
+    <div class="s-head"><div><span class="s-eyebrow">07 &bull; Testing &amp; Preliminary Results</span><h1>Automated Verification &amp; Security Scorecard</h1></div></div>
+    <div class="diagram-wrap"><img src="slides_assets/diag_testing_results.png" alt="Testing Results" onclick="zoomImg(this.src, 'Automated Test & Security Results')"></div>
+  </section>
+
+  <!-- SLIDE 11 -->
+  <section class="slide dark" data-title="08. Live Demo & Q&A" data-note="Click any module card to launch the running portal inside the presentation modal and walk invigilators through live transactions or approvals.">
+    <div class="s-head"><div><span class="s-eyebrow">08 &bull; Live System Evaluation</span><h1>Interactive Demo Launchpad</h1></div></div>
+    <div class="photo-grid-3" style="flex:0 1 auto;">
+      <div class="launch-tile" onclick="openLiveApp('http://localhost:8000/index.php')"><b>01. Public Discovery &amp; AI</b><small style="color:#cbd5e1;">Hero, Live Feed, Filters &amp; Gemini Chatbot</small><span style="color:#7dd3fc;font-size:12px;font-weight:700;margin-top:6px;">Open Module &rarr;</span></div>
+      <div class="launch-tile" style="border-top-color:#a78bfa;" onclick="openLiveApp('http://localhost:8000/dashboard.php')"><b>02. Role Dashboards</b><small style="color:#cbd5e1;">Admin ID Verification &amp; Club Banners</small><span style="color:#c4b5fd;font-size:12px;font-weight:700;margin-top:6px;">Open Module &rarr;</span></div>
+      <div class="launch-tile" style="border-top-color:#34d399;" onclick="openLiveApp('http://localhost:8000/analytics.php')"><b>03. Analytics &amp; Check-In</b><small style="color:#cbd5e1;">Chart.js Reports &amp; Camera QR Scanner</small><span style="color:#6ee7b7;font-size:12px;font-weight:700;margin-top:6px;">Open Module &rarr;</span></div>
+    </div>
+    <div style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);border-radius:12px;padding:18px 22px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:14px;align-items:center;">
+      <div>
+        <b style="color:#7dd3fc;font-size:12px;letter-spacing:.6px;display:block;margin-bottom:4px;">DEMO CREDENTIALS</b>
+        <span style="font-size:13px;color:#e2e8f0;">Admin: <code>admin@localportal.test</code> / <code>admin123</code> &nbsp;&bull;&nbsp; Sports: <code>sportshead@localportal.test</code> / <code>sports123</code> &nbsp;&bull;&nbsp; Arts: <code>artshead@localportal.test</code> / <code>arts123</code></span>
+      </div>
+      <span style="font-size:20px;font-weight:800;color:#fff;">Thank You &bull; Q&amp;A</span>
+    </div>
+  </section>
+</div>
+
+<div id="notesBar" class="notes-bar"></div>
+
+<!-- Lightbox -->
+<div id="zoomModal" class="overlay" onclick="this.classList.remove('open')">
+  <div class="lightbox-box">
+    <img id="zoomModalImg" class="lightbox-img" src="" alt="Zoomed slide visual">
+    <div id="zoomModalCap" style="color:#e2e8f0;font-size:13px;font-weight:700;"></div>
+  </div>
+</div>
+
+<!-- Live Interactive Portal Modal -->
+<div id="liveModal" class="overlay">
+  <div class="live-frame-box">
+    <div class="live-frame-bar">
+      <div class="quick-nav-tabs">
+        <button class="qnav-btn" onclick="openLiveApp('http://localhost:8000/index.php')">Home</button>
+        <button class="qnav-btn" onclick="openLiveApp('http://localhost:8000/event.php?id=1')">Event + Map</button>
+        <button class="qnav-btn" onclick="openLiveApp('http://localhost:8000/dashboard.php')">Dashboard</button>
+        <button class="qnav-btn" onclick="openLiveApp('http://localhost:8000/analytics.php')">Analytics</button>
+        <button class="qnav-btn" onclick="openLiveApp('http://localhost:8000/checkin.php')">Check-In Desk</button>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <a id="liveExtTab" href="http://localhost:8000/index.php" target="_blank" class="ctrl-btn">Full Tab</a>
+        <button class="ctrl-btn primary" onclick="closeLiveApp()">Close</button>
+      </div>
+    </div>
+    <iframe id="liveIframe" src="about:blank" style="border:none;width:100%;height:100%;"></iframe>
+  </div>
+</div>
+
+<div id="drawerModal" class="overlay" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="grid-drawer" id="drawerGrid"></div>
+</div>
+
+<script>
+const slides = Array.from(document.querySelectorAll('.slide'));
+let idx = 0;
+
+function showSlide(n) {
+  idx = (n + slides.length) % slides.length;
+  slides.forEach((s, i) => s.classList.toggle('active', i === idx));
+  document.getElementById('slideNum').textContent = idx + 1;
+  document.getElementById('progressBar').style.width = (((idx + 1) / slides.length) * 100) + '%';
+  document.getElementById('notesBar').innerHTML = '<b>Presenter Cue:</b> ' + (slides[idx].dataset.note || '');
+}
+function nextSlide() { showSlide(idx + 1); }
+function prevSlide() { showSlide(idx - 1); }
+function toggleNotes() { document.getElementById('notesBar').classList.toggle('open'); }
+function zoomImg(src, cap) {
+  document.getElementById('zoomModalImg').src = src;
+  document.getElementById('zoomModalCap').textContent = cap || '';
+  document.getElementById('zoomModal').classList.add('open');
+}
+function openLiveApp(url) {
+  document.getElementById('liveExtTab').href = url;
+  document.getElementById('liveIframe').src = url;
+  document.getElementById('liveModal').classList.add('open');
+}
+function closeLiveApp() {
+  document.getElementById('liveIframe').src = 'about:blank';
+  document.getElementById('liveModal').classList.remove('open');
+}
+function switchRolePreview(btn, imgSrc, urlLabel, cap, liveUrl) {
+  document.querySelectorAll('.role-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('rolePreviewImg').src = imgSrc;
+  document.getElementById('rolePreviewUrl').textContent = urlLabel;
+  document.getElementById('rolePreviewCap').textContent = cap;
+  document.getElementById('rolePreviewLink').dataset.url = liveUrl;
+}
+function openDrawer() {
+  document.getElementById('drawerGrid').innerHTML = slides.map((s, i) =>
+    `<div class="drawer-tile" onclick="showSlide(${i});document.getElementById('drawerModal').classList.remove('open')"><b>Slide ${String(i+1).padStart(2,'0')}</b><p style="font-size:12.5px;color:#475569;margin-top:4px;">${s.dataset.title || ''}</p></div>`
+  ).join('');
+  document.getElementById('drawerModal').classList.add('open');
+}
+function toggleFullscreen() {
+  if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+  else document.exitFullscreen?.();
+}
+document.addEventListener('keydown', e => {
+  if (document.getElementById('liveModal').classList.contains('open') || document.getElementById('zoomModal').classList.contains('open')) {
+    if (e.key === 'Escape') { closeLiveApp(); document.getElementById('zoomModal').classList.remove('open'); }
+    return;
+  }
+  if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); nextSlide(); }
+  if (e.key === 'ArrowLeft') { e.preventDefault(); prevSlide(); }
+  if (e.key.toLowerCase() === 'f') toggleFullscreen();
+  if (e.key.toLowerCase() === 'n') toggleNotes();
+});
+showSlide(0);
+</script>
+</body>
+</html>
